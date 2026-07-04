@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorium Maya: Gerak Parabola - Fisika SMA Kelas X</title>
+    <style>
+        /* ==========================================================================
+           1. RESET & VARIABLE UTAMA (TEMA LABORATORIUM MODERN - TERANG & BERSIH)
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #0078d4;       /* Biru Muda Utama */
+            --primary-light: #e1f5fe; /* Latar Belakang Navigasi / Kontainer */
+            --secondary: #0288d1;     /* Biru Langit */
+            --accent: #f57c00;        /* Oranye Akses / Tombol Penting */
+            --accent-hover: #e65100;  /* Oranye Hover */
+            --success: #388e3c;       /* Hijau Indikator Berhasil */
+            --success-hover: #2e7d32;  /* Hijau Hover */
+            --danger: #d32f2f;        /* Merah Indikator Gagal / Reset */
+            --text-main: #212121;     /* Teks Utama (Bukan Hitam Pekat) */
+            --text-muted: #666666;    /* Teks Sekunder / Penjelasan */
+            --bg-app: #f4f6f9;        /* Latar Belakang Aplikasi */
+            --bg-card: #ffffff;       /* Latar Belakang Card/Konten */
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08); /* Shadow Ringan */
+            --transition: all 0.3s ease;
+        }
+
+        /* Fullscreen Layout No-Scroll */
+        html, body {
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            font-size: 14px;
+        }
+
+        /* Optimasi Rasio Kontainer 16:9 */
+        .app-container {
+            width: 100%;
+            height: 100vh;
+            max-width: 1920px;
+            max-height: 1080px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background: var(--bg-app);
+        }
+
+        /* ==========================================================================
+           2. SPLASH SCREEN & LOADING SCREEN
+           ========================================================================== */
+        .screen-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-light), #ffffff);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .screen-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .splash-logo {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite ease-in-out;
+        }
+
+        .splash-title {
+            font-size: 2.2rem;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .splash-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+        }
+
+        .loader-bar {
+            width: 300px;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .loader-progress {
+            width: 0%;
+            height: 100%;
+            background: var(--accent);
+            border-radius: 4px;
+            transition: width 0.1s linear;
+        }
+
+        .splash-btn {
+            padding: 12px 30px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            display: none;
+        }
+
+        .splash-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(5deg); }
+        }
+
+        /* ==========================================================================
+           3. HEADER & TOP BAR (JAM, UTILITY)
+           ========================================================================== */
+        header{
+            position: relative;
+            height: 70px;
+            background: #fff;
+            border-bottom: 1px solid #dbe5ef;
+            display: flex;
+            align-items: center;
+            padding: 0 28px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.05);
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink:0;
+        }
+
+        .header-brand h1{
+            font-size:22px;
+            font-weight:700;
+            color:#222;
+            white-space:nowrap;
+        }
+
+        .header-logo {
+            width: 32px;
+            height: 32px;
+        }
+
+        .header-utilities{
+            display:flex;
+            align-items:center;
+            gap:18px;
+
+            margin-left:auto;
+        }
+
+        .top-nav{
+            display:flex;
+            align-items:center;
+            gap:36px;
+            margin-left:400px;
+            flex:1;
+            justify-content:center;
+        }
+
+        .nav-item{
+            background:none;
+            border:none;
+            padding:10px 0;
+            font-size:15px;
+            font-weight:500;
+            color:#666;
+            cursor:pointer;
+            transition:.25s;
+            border-bottom:3px solid transparent;
+        }
+
+        .nav-item:hover{
+            color: #1976d2;
+        }
+
+        .nav-item.active{
+            color:#1976d2;
+            font-weight:600;
+            border-bottom:3px solid #1976d2;
+        }
+
+        .util-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            padding: 6px;
+            border-radius: 4px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .util-btn:hover {
+            background: #eef2f7;
+            color: var(--primary);
+        }
+
+        /* ==========================================================================
+           4. MAIN CONTENT WORKSPACE & SIDEBAR
+           ========================================================================== */
+        .workspace {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* =====================================================
+            FLOATING MENU? nitip dulu
+            ===================================================== */
+
+        /* Container Halaman (SPA) */
+        main {
+            flex: 1;
+            position: relative;
+            background: var(--bg-app);
+            overflow: hidden;
+        }
+
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            display: none;
+            flex-direction: column;
+            opacity: 0;
+            transform: translateX(15px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .page.active {
+            display: flex;
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Komponen Umum Halaman */
+        .page-content {
+            flex: 1;
+            background: var(--bg-card);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            padding: 20px;
+            overflow-y: auto; /* Jaga-jaga jika teks overflow di resolusi sangat rendah */
+            position: relative;
+        }
+
+        /* Custom Scrollbar untuk Konten Internal Card */
+        .page-content::-webkit-scrollbar, .sidebar-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .page-content::-webkit-scrollbar-thumb, .sidebar-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        /* ==========================================================================
+           5. CSS HALAMAN IDENTITAS
+           ========================================================================== */             
+        .popup-header{
+            position:relative;
+            height:0;
+        }
+
+        .popup-header h2{
+            color:#1565C0;
+            font-size:30px;
+            margin:0;
+        }
+
+        .popup-close{
+            position:absolute;
+            top:16px;
+            right:16px;
+            width:38px;
+            height:38px;
+            border:none;
+            border-radius:10px;
+            background:#ef4444;
+            color:#fff;
+            font-size:22px;
+            font-weight:600;
+            cursor:pointer;
+            transition:.2s;
+            z-index:20;
+        }
+
+        .popup-close:hover{
+            background:#dc2626;
+            transform:scale(1.05);
+        }
+
+        .popup-overlay{
+            position:absolute;
+            inset:0;
+            display:none;
+            justify-content:center;
+            align-items:center;
+            background:rgba(0,0,0,.45);
+            z-index:100;
+        }
+        
+        .popup-overlay.show{
+            display:flex;
+            animation:fadePopup .25s ease;
+        }
+
+        @keyframes fadePopup{from{opacity:0;}to{opacity:1;}}
+
+        .popup-window{
+            width:min(980px,88vw);
+            max-height:88vh;
+            background:#fff;
+            border-radius:18px;
+            overflow:hidden;
+            box-shadow:0 20px 60px rgba(0,0,0,.35);
+            display:flex;
+            flex-direction:column;
+        } 
+        
+        .popup-body{
+            flex:1;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            padding:18px;
+            overflow:hidden;
+        }
+
+        .popup-body img{
+            max-width:100%;
+            max-height:100%;
+            width:auto;
+            height:auto;
+            display:block;
+            border-radius:12px;
+        }
+                /* ==========================================================================
+           6. CSS PETUNJUK PRAKTIKUM
+           ========================================================================== */
+        .popup-actions{
+            display:flex;
+            align-items:center;
+            gap:12px;
+        }
+
+        .popup-pdf{
+            width:min(1000px,90vw);
+            height:86vh;
+            display:flex;
+            flex-direction:column;
+        }
+        .popup-pdf .popup-header{
+            height:70px;
+            display:flex;
+            align-items:center;
+            gap:18px;
+            padding:0 24px;
+            border-bottom:1px solid #e5e7eb;
+            flex-shrink:0;
+        }
+        .popup-pdf iframe{
+            flex:1;
+            width:100%;
+            border:none;
+        }
+
+        .btn-download{
+            background:#1976d2;
+            color:white;
+            text-decoration:none;
+            padding:8px 14px;
+            border-radius:8px;
+            font-size:14px;
+            font-weight:600;
+            transition:.2s;
+        }
+
+        .btn-download:hover{
+            background:#1565c0;
+        }
+           /* ==========================================================================
+           7. CSS KHAS INTERFASE LABORATORIUM UTAMA (PRAKTIKUM)
+           ========================================================================== */
+        .lab-layout{
+            position:relative;
+            width:100%;
+            height:100%;
+            overflow:hidden;
+        }
+
+        /* Panel Kontrol Kanan */
+        .control-panel{
+            position:absolute;
+            top:18px;
+            right:18px;
+            width:260px;
+            max-height:92%;
+            overflow-y:auto;
+            padding:10px;
+            border-radius:16px;
+            background:rgba(255,255,255,.90);
+            backdrop-filter:blur(10px);
+            box-shadow:0 8px 25px rgba(0,0,0,.18);
+            z-index:30;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            background: #f8fafc;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .control-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-main);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .control-group label span {
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .parameter-value{
+            color: var(--primary);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .control-group input[type="range"] {
+            width: 100%;
+            margin:2px 0;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .control-group select, .control-group input[type="number"] {
+            width: 100%;
+            padding: 6px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            outline: none;
+            background: white;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .btn {
+            padding: 7px 10px;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.85rem;
+        }
+
+        .option-list{
+            display:flex;
+            flex-direction:column;
+            gap:8px;
+        }
+
+        .option-item{
+            display:flex;
+            align-items:center;
+            gap:8px;
+            padding:3px 0;
+            font-size:.82rem;
+            font-weight:500;
+            background:none;
+            border:none;
+        }
+
+        .option-item span{
+            display:flex;
+            align-items:center;
+            gap:6px;
+            color:#333;
+        }
+
+        .option-item input{
+            width:16px;
+            height:16px;
+            margin:0;
+        }
+
+        .legend-arrow{
+            display:inline-block;
+            position:relative;
+            flex-shrink:0;
+            width:18px;
+            height:2px;
+            margin-right:4px;
+            vertical-align:middle;
+            background:currentColor;
+            overflow:visible;
+        }
+
+        .legend-arrow-up{
+            display:inline-block;
+            position:relative;
+            flex-shrink:0;
+            width:2px;
+            height:14px;
+            margin:0 4px;
+            vertical-align:middle;
+            background:currentColor;
+        }
+
+        .legend-arrow-up::after{
+            content:"";
+            position:absolute;
+            top:-1px;
+            left:-3px;
+
+            width:0;
+            height:0;
+
+            border-left:4px solid transparent;
+            border-right:4px solid transparent;
+            border-bottom:6px solid currentColor;
+        }
+
+        .legend-arrow::after{
+            content:"";
+            position:absolute;
+            right:-1px;
+            top:-2px;
+
+            width:0;
+            height:0;
+
+            border-top:3px solid transparent;
+            border-bottom:3px solid transparent;
+            border-left:5px solid currentColor;
+        }
+
+        .legend-trace{
+            display:inline-block;
+            width:42px;
+            height:3px;
+            margin-right:10px;
+            vertical-align:middle;
+            background:repeating-linear-gradient(
+                to right,
+                #EC4899 0 5px,
+                transparent 5px 8px
+            );
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: #006bbd; }
+        .btn-accent { background: var(--accent); color: white; }
+        .btn-accent:hover { background: var(--accent-hover); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: var(--success-hover); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { background: #b71c1c; }
+        .btn-secondary { background: #e2e8f0; color: var(--text-main); }
+        .btn-secondary:hover { background: #cbd5e1; }
+
+        .btn-full { grid-column: span 2; }
+
+        /* Area Simulasi Tengah */
+        .simulation-area{
+            position:absolute;
+            inset:0;
+            display:block;
+        }
+
+        .canvas-container{
+            position:absolute;
+            inset:0;
+            overflow:hidden;
+            border-radius:12px;
+            background:#dfefff;
+        }
+
+        .canvas-background {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+            transform-origin: left bottom;
+        }
+
+        #canvasSimulasi{
+            position:absolute;
+            inset:0;
+            width:100%;
+            height:100%;
+            z-index:2;
+            background:transparent;
+        }
+
+        /* Panel Data Realtime Atas */
+        .data-panel{
+            position:absolute;
+            top:18px;
+            left:18px;
+            width:650px;      /* nanti bisa 700 kalau perlu */
+            padding:10px;
+            border-radius:14px;
+            background:rgba(255,255,255,.88);
+            backdrop-filter:blur(8px);
+            box-shadow:0 6px 18px rgba(0,0,0,.15);
+        }
+
+        .realtime-grid{
+            display:grid;
+            grid-template-columns:repeat(6,1fr);
+            gap:6px;
+            margin-top:6px;
+        }
+
+        .data-box{
+            padding:5px;
+            min-height:48px;
+            border-left:3px solid var(--secondary);
+            border-radius:8px;
+            display:flex;
+            flex-direction:column;
+            justify-content:center;
+            align-items:center;
+        }
+
+        .data-box .label {
+            font-size:10px;
+            color:#64748b;
+            margin-bottom:4px;
+        }
+
+        .data-box .value {
+            font-size:12px;
+            font-weight:700;
+            color:#222; 
+        }
+
+        .status-bullet {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #94a3b8;
+            margin-right: 5px;
+        }
+
+        .status-flying { background: var(--accent); animation: pulse 1s infinite; }
+        .status-landed { background: var(--success); }
+        .status-idle { background: #94a3b8; }
+
+        .status-panel{
+            background:#fff;
+        }
+
+        .status-title{
+            font-size:.8rem;
+            margin-bottom:4px;
+        }
+
+        .status-text{
+            display:flex;
+            align-items:center;
+            gap:6px;
+            font-size:.9rem;
+            font-weight:700;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+
+        #zoomControl{
+            position:absolute;
+            top:20px;
+            right:120px;
+            z-index:9999;
+            display:flex;
+            align-items:center;
+            gap:6px;
+            padding:4px 8px;
+            background:rgba(255,255,255,.92);
+            border-radius:10px;
+            box-shadow:0 2px 8px rgba(0,0,0,.15);
+        }
+
+        #zoomControl button{
+            width:26px;
+            height:26px;
+            border:none;
+            border-radius:6px;
+            background:#1976d2;
+            color:white;
+            font-size:15px;
+            font-weight:bold;
+            cursor:pointer;
+            transition:.2s;
+        }
+
+        #zoomControl button:hover{
+            background:#1565c0;
+        }
+
+        #zoomLabel{
+            min-width:36px;
+            text-align:center;
+            font-size:13px;
+            font-weight:700;
+            color:#333;
+        }
+
+        /* Bagian Bawah: Tabel Data Praktikum */
+        .table-area {
+            height: 160px;
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .table-header-tools {
+            padding: 6px 12px;
+            background: #f1f5f9;
+            border-bottom: 1px solid #cbd5e1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-container {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .lab-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.85rem;
+        }
+
+        .lab-table th {
+            background: #f8fafc;
+            color: var(--text-main);
+            padding: 8px;
+            font-weight: 600;
+            border-bottom: 2px solid #cbd5e1;
+            position: sticky;
+            top: 0;
+        }
+
+        .lab-table td {
+            padding: 6px 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .lab-table tr:hover {
+            background: #f1f5f9;
+        }
+
+        /* ==========================================================================
+           8. CSS REFERENSI
+           ========================================================================== */
+        /* ==========================================================================
+           9. CSS PROFIL
+           ========================================================================== */
+        /* ==========================================================================
+           10. TOAST NOTIFICATION & TOOLTIP & OTHER COMPONENT
+           ========================================================================== */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #333;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 10000;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.3s, transform 0.3s;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast-success { background: var(--success); }
+        .toast-error { background: var(--danger); }
+        .toast-info { background: var(--primary); }
+
+        .audio-panel{
+            position:absolute;
+            top:80px;
+            right:20px;
+            width:260px;
+            background:white;
+            border-radius:14px;
+            padding:18px;
+            box-shadow:0 10px 30px rgba(0,0,0,.18);
+            display:none;
+            z-index:9999;
+        }
+
+        .audio-panel.show{
+            display:block;
+        }
+
+        .audio-panel h3{
+            margin-bottom:18px;
+            color:#1976d2;
+            font-size:17px;
+        }
+
+        .audio-item{
+            margin-bottom:18px;
+        }
+
+        .audio-item label{
+            display:block;
+            margin-bottom:8px;
+            font-weight:600;
+        }
+
+        .audio-item input{
+            width:100%;
+        }       
+
+    </style>
+</head>
+<body>
+    <div id="splashScreen" class="screen-overlay">
+        <svg class="splash-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10 48C10 43.5817 13.5817 40 18 40H46C50.4183 40 54 43.5817 54 48V54H10V48Z" fill="#0078d4"/>
+            <rect x="24" y="16" width="32" height="14" rx="2" transform="rotate(-25 24 16)" fill="#f57c00"/>
+            <circle cx="20" cy="46" r="6" fill="#212121"/>
+        </svg>
+        <div class="splash-title">LABORATORIUM MAYA FISIKA</div>
+        <div class="splash-subtitle">Media Interaktif Gerak Parabola - Fase E Kelas X</div>
+        <div id="loaderBar" class="loader-bar">
+            <div id="loaderProgress" class="loader-progress"></div>
+        </div>
+        <button id="btnEnterApp" class="splash-btn" onclick="dismissSplash()">Mulai Praktikum</button>
+    </div>
+    
+    <audio id="bgm" loop>
+        <source src="asset/audio/bgm.mp3" type="audio/mpeg">
+    </audio>
+    <div id="audioPanel" class="audio-panel">
+        <h3>🔊 Pengaturan Audio</h3>
+        <div class="audio-item">
+            <label>🎵 Musik Latar</label>
+            <input
+                id="bgmSlider"
+                type="range"
+                min="0"
+                max="100"
+                value="8"
+                oninput="changeBGMVolume(this.value)">
+        </div>
+
+        <div class="audio-item">
+            <label>🔔 Efek Suara</label>
+            <input
+                id="sfxSlider"
+                type="range"
+                min="0"
+                max="100"
+                value="20"
+                oninput="changeSFXVolume(this.value)">
+        </div>
+    </div>    
+
+    <div class="app-container">
+        
+        <header>
+            <div class="header-brand">
+                <svg class="header-logo" viewBox="0 0 64 64" fill="none">
+                    <rect x="12" y="16" width="40" height="32" rx="4"
+                        fill="#e1f5fe"
+                        stroke="#0078d4"
+                        stroke-width="4"/>
+                    <path d="M16 40 C 28 10, 36 10, 48 40"
+                        stroke="#f57c00"
+                        stroke-width="3"
+                        stroke-dasharray="4 2"
+                        fill="none"/>
+                </svg>
+                <h1>LAB-MAYA : GERAK PARABOLA</h1>
+            </div>
+
+            <nav class="top-nav">
+                <button class="nav-item"
+                    onclick="openPopup(event,'cptp')">
+                    CP & TP
+                </button>
+                <button class="nav-item"
+                    onclick="openPopup(event,'petunjuk')">
+                    Petunjuk
+                </button>
+                <button id="tabPraktikum" class="nav-item active"
+                    onclick="closePopup()">
+                    Praktikum
+                </button>
+                <button class="nav-item"
+                    onclick="openPopup(event,'referensi')">
+                    Referensi
+                </button>
+                <button class="nav-item"
+                    onclick="openPopup(event,'profil')">
+                    Profil
+                </button>
+            </nav>
+
+            <div class="header-utilities">
+                <button id="btnAudioToggle"
+                    class="util-btn"
+                    onclick="toggleMute()">
+                    🔊
+                </button>
+
+                <button class="util-btn"
+                    onclick="toggleFullscreen()">
+                    ⛶
+                </button>
+            </div>
+        </header>
+
+        <div class="workspace">
+            <main>    
+                <div id="page-praktikum" class="page active">
+                    <div class="page-content" style="padding: 10px; background: #f8fafc;">
+                        <div class="lab-layout">
+                            
+                            <div class="control-panel">
+                                <h3 style="font-size: 1rem; margin-bottom: 4px;">Parameter Input</h3>
+                                <div class="control-group">
+                                    <label>Objek</label>
+                                    <select id="selectObject" onchange="changeObject()">
+                                        <option value="meriam">Peluru Meriam</option>
+                                        <option value="basket">Bola Basket</option>
+                                        <option value="tenis">Bola Tenis</option>
+                                        <option value="baseball">Bola Bisbol</option>
+                                        <option value="golf">Bola Golf</option>
+                                    </select>
+                                </div>
+                                <div class="control-group">
+                                    <div style="display:flex;justify-content:space-between;">
+                                        <span>Massa</span>
+                                        <strong id="objMass">5,0 kg</strong>
+                                    </div>
+                                    <div style="display:flex;justify-content:space-between;margin-top:4px;">
+                                        <span>Diameter</span>
+                                        <strong id="objDiameter">12 cm</strong>
+                                    </div>
+                                </div>
+
+                                <div class="control-group">
+                                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                                        <span>Gravitasi</span> <strong>9,8 m/s²</strong>
+                                    </div>
+                                </div>
+                                                                
+                                <div class="control-group">
+                                    <label>
+                                        <span>Kecepatan Awal (v<sub>0</sub>)</span>
+
+                                        <span class="parameter-value">
+                                            <span id="valVo">20</span> m/s
+                                        </span>
+                                    </label>
+
+                                    <input
+                                        type="range"
+                                        id="inputVo"
+                                        min="0"
+                                        max="40"
+                                        value="20"
+                                        oninput="updateParamVisual()">
+                                </div>
+                                
+                                <div class="control-group">
+                                    <label>
+                                        <span>Sudut Elevasi</span>
+
+                                        <span class="parameter-value">
+                                            <span id="valSudut">45</span>°
+                                        </span>
+                                    </label>
+
+                                    <input
+                                        type="range"
+                                        id="inputSudut"
+                                        min="0"
+                                        max="90"
+                                        value="45"
+                                        oninput="updateParamVisual()">
+                                </div>
+                                                                
+                                <div class="control-group">
+                                    <label>
+                                        <span>Ketinggian Awal (y<sub>0</sub>)</span>
+
+                                        <span class="parameter-value">
+                                            <span id="valY0">0</span> m
+                                        </span>
+                                    </label>
+
+                                    <input
+                                        type="range"
+                                        id="inputY0"
+                                        min="0"
+                                        max="15"
+                                        value="0"
+                                        oninput="updateParamVisual()">
+                                </div>                          
+
+                                <div class="action-buttons">
+                                    <button id="btnLaunch" class="btn btn-accent btn-full" onclick="startSimulation()">🚀 Luncurkan </button>
+                                    <button id="btnPause" class="btn btn-primary" onclick="pauseSimulation()" disabled>⏸️ Jeda</button>
+                                    <button class="btn btn-secondary" onclick="resetSimulation()">🔄 Reset</button>   
+                                </div>
+                                
+                                <div class="control-group">
+                                    <label>Visualisasi</label>
+                                    <div class="option-list"></div>
+                                    <label class="option-item">
+                                        <input type="checkbox" id="chkVelocity">
+                                        <span style="color:#1976d2;">
+                                            <span class="legend-arrow"></span>
+                                            Vektor Kecepatan Total
+                                        </span>
+                                    </label>
+
+                                    <label class="option-item">
+                                        <input type="checkbox" id="chkComponent">
+                                        <span>
+                                            <span class="legend-arrow" style="color:#16a34a;"></span>
+                                            <span class="legend-arrow-up" style="color:#8b5cf6;"></span>
+                                            Komponen Kecepatan
+                                        </span>
+                                    </label>
+
+                                    <label class="option-item">
+                                        <input type="checkbox" id="chkAirResistance">
+                                        <span>
+                                            <span class="legend-trace"></span>
+                                            Gesekan Udara
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="simulation-area">
+                                <div class="canvas-container" id="canvasWrapper">
+                                    <img
+                                        src="asset/img/latar.png"
+                                        class="canvas-background"
+                                        alt="Latar Simulasi">
+                                    <canvas id="canvasSimulasi"></canvas>
+                                </div>
+                                <div class="data-panel">                           
+                                    <div class="realtime-grid">
+                                        <div class="data-box"><span class="label">Waktu (t)</span><span id="rtWaktu" class="value">0.00 s</span></div>
+                                        <div class="data-box"><span class="label">Posisi X</span><span id="rtX" class="value">0.00 m</span></div>
+                                        <div class="data-box"><span class="label">Posisi Y</span><span id="rtY" class="value">0.00 m</span></div>
+                                        <div class="data-box"><span class="label">Kecepatan X</span><span id="rtVx" class="value">0.00 m/s</span></div>
+                                        <div class="data-box"><span class="label">Kecepatan Y</span><span id="rtVy" class="value">0.00 m/s</span></div>
+                                        <div class="data-box"><span class="label">Kecepatan Total</span><span id="rtV" class="value">0.00 m/s</span></div>
+                                    </div>  
+                                </div>  
+                                <button
+                                    id="btnMeasureMode"
+                                    style="
+                                        position:absolute;
+                                        top:20px;
+                                        right:300px;      /* ubah-ubah sampai pas */
+                                        z-index:9999;
+
+                                        padding:10px 16px;
+                                        border:none;
+                                        border-radius:10px;
+                                        background:#1976d2;
+                                        color:white;
+                                        font-weight:600;
+                                        cursor:pointer;
+                                    ">
+                                    🎯 Mode Pengukuran
+                                </button>
+                                <div
+                                    id="zoomControl"
+                                    style="
+                                        position:absolute;
+                                        top:20px;
+                                        right:500px;
+                                        z-index:9999;
+
+                                        display:flex;
+                                        align-items:center;
+                                        gap:8px;
+
+                                        padding:6px 10px;
+
+                                        background:rgba(255,255,255,.92);
+                                        border-radius:12px;
+                                        box-shadow:0 2px 8px rgba(0,0,0,.15);
+                                    ">
+
+                                    <button id="btnZoomOut">➖</button>
+
+                                    <span id="zoomLabel">50%</span>
+
+                                    <button id="btnZoomIn">➕</button>
+
+                                </div>
+                             
+                            </div>
+                        </div>
+                    </div>
+                </div>    
+
+                <div id="popup-cptp" class="popup-overlay">
+                    <div class="popup-window">
+                        <div class="popup-header">
+                            <button class="popup-close"
+                                onclick="closePopup()">
+                                    ✕
+                            </button>
+                            </div>
+                        <div class="popup-body">
+                            <img src="asset/img/cp_tp.jpg">
+                        </div>
+                    </div>                  
+                </div>
+                <div id="popup-petunjuk" class="popup-overlay">
+                    <div class="popup-window popup-pdf">
+                        <div class="popup-header">
+                            <h2>Petunjuk Praktikum</h2>
+                            <button class="btn-download"
+                                    onclick="downloadLKM()">
+                                📥 Unduh Lembar Kerja
+                            </button>
+                            <button class="popup-close"
+                                    onclick="closePopup()">
+                                ✕
+                            </button>
+                        </div>
+                        <iframe
+                            src="asset/doc/lkm.pdf">
+                        </iframe>
+                    </div>
+                </div>                              
+
+                <div id="popup-referensi" class="popup-overlay">
+                     <div class="popup-window">
+                        <div class="popup-header">
+                            <button class="popup-close"
+                                    onclick="closePopup()">
+                                   ✕
+                            </button>
+                        </div>
+                        <div class="popup-body">
+                            <img src="asset/img/referensi.jpg">
+                        </div>
+                    </div>
+                </div>   
+
+                <div id="popup-profil" class="popup-overlay">
+                    <div class="popup-window">
+                        <div class="popup-header">
+                            <button class="popup-close"
+                                     onclick="closePopup()">
+                                 ✕
+                            </button>
+                        </div>
+                        <div class="popup-body">
+                            <img src="asset/img/profil.jpg">
+                        </div>
+                    </div>
+                </div>
+                               
+            </main>
+        </div>
+    </div>
+
+    <div id="toastNotification" class="toast">📢 Notifikasi Default</div>
+
+<script>
+        /* ==========================================================================
+           1. DATA CONFIGURATION & GLOBAL VARIABLES
+           ========================================================================== */
+        // State Navigasi & Suara
+        let isAudioMuted = false;
+
+        // Engine Simulasi Canvas Variables
+        let canvas, ctx;
+        let animationFrameId = null;
+        let isSimulationRunning = false;
+        let isSimulationPaused = false;
+
+        // Variabel Fisika Dinamis (Internal System MKS Meter-Kilogram-Second)
+        let t = 0;              // Waktu berjalan (sekon)
+        let dt = 0.03;          // Delta waktu per-frame (kecepatan render)
+       
+        // Skala Dunia & Kamera
+        const worldScale = 6;      // 50% (seluruh latar terlihat)
+        let cameraScale = 2.0;     // default = 100% tampilan
+
+        // Skala aktif (sementara)
+        let scale = worldScale * cameraScale;
+
+        const zoomLevels = [1.0, 1.5, 2.0];
+        let zoomIndex = 2;
+
+        let p_x0 = 40;          // Posisi awal horizontal meriam di Canvas (piksel)
+        let p_y0 = 0;           // Posisi awal vertikal dasar tanah di Canvas (diatur dinamis)
+
+        // Parameter Input Pengguna
+        let angleDeg = 45;      // Sudut Elevasi
+        let v0 = 20;            // Kecepatan Awal
+        let y0_m = 0;           // Ketinggian Awal (meter)
+        let g_ms2 = 9.8;        // Percepatan Gravitasi
+
+        // Posisi Peluru Realtime (Meter)
+        let currentX = 0, currentY = 0;
+        let currentVx = 0, currentVy = 0, currentV = 0;
+        
+        // Hasil Maksimum Capaian Eksperimen Berjalan
+        let maxReachedY = 0;
+        let maxReachedX = 0;
+        let totalFlightTime = 0;
+
+        // Array Jejak Lintasan Peluru (Tracing Array)
+        let bulletTracePaths = []; // semua lintasan
+        let bulletTracePath = [];  // lintasan yang sedang aktif
+        let isTraceVisible = true;
+     
+        // Variabel simulasi numerik (khusus mode gesekan udara)
+        let simX = 0;
+        let simY = 0;
+        let simVx = 0;
+        let simVy = 0;
+
+        //Marker titik puncak
+        let peakPoints = [];
+        let peakPoint = null;
+        // Titik-titik referensi analitik
+        let specialPoints = [];
+
+        //alat ukur
+        let isMeasurementMode = false;
+        let mouseX = 0;
+        let mouseY = 0;
+        let nearestPoint = null;
+
+        //audio
+        let bgmVolume = 0.08;
+        let sfxVolume = 0.20;
+        /* ==========================================================================
+           1. POP-UP
+           ========================================================================== */  
+        function resetNavigation(){
+            document.querySelectorAll(".page").forEach(page=>{
+                page.classList.remove("active");
+            });
+            document.querySelectorAll(".nav-item").forEach(btn=>{
+                btn.classList.remove("active");
+            });
+        }
+
+        function openPopup(event, popup){
+            // tutup semua popup
+            document.querySelectorAll(".popup-overlay").forEach(p=>{
+                p.classList.remove("show");
+            });
+            // buka popup yang dipilih
+            document.getElementById("popup-"+popup.toLowerCase()).classList.add("show");
+            // update tab aktif
+            document.querySelectorAll(".nav-item").forEach(btn=>{
+                btn.classList.remove("active");
+            });
+            event.currentTarget.classList.add("active");
+        }
+
+        function closePopup(){
+            document.querySelectorAll(".popup-overlay").forEach(p=>{
+                p.classList.remove("show");
+            });
+            document.querySelectorAll(".nav-item").forEach(btn=>{
+                btn.classList.remove("active");
+            });
+            document.querySelectorAll(".nav-item")[2].classList.add("active");
+        }
+
+        function downloadLKM() {
+            const link = document.createElement("a");
+            link.href = "asset/doc/lkm.pdf";
+            link.download = "LKM_Gerak_Parabola.pdf";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        /* ==========================================================================
+           2. SPLASH SCREEN & APPLICATION INITIALIZATION
+           ========================================================================== */      
+        window.addEventListener('DOMContentLoaded', () => {
+            simulateAppLoadingBar();
+            setupCanvasElements();
+            resizeCanvasToFit();
+            updateCameraScale()
+            setupKeyboardShortcuts();
+
+            // ===== Tombol Mode Pengukuran =====
+            document.getElementById("btnMeasureMode").addEventListener("click", function () {
+                isMeasurementMode = !isMeasurementMode;
+                if (isMeasurementMode) {
+                    this.style.background = "#16a34a";
+                    this.innerHTML = "📍 Mode Pengukuran Aktif";
+                    canvas.style.cursor = "crosshair";
+                } else {
+                    this.style.background = "#1976d2";
+                    this.innerHTML = "🎯 Mode Pengukuran";
+                    canvas.style.cursor = "default";
+                }
+            });
+            
+            // Zoom In
+            document.getElementById("btnZoomIn").addEventListener("click", () => {
+                if (zoomIndex < zoomLevels.length - 1) {
+                    zoomIndex++;
+                }
+                cameraScale = zoomLevels[zoomIndex];
+                updateCameraScale();
+            });
+
+            // Zoom Out
+            document.getElementById("btnZoomOut").addEventListener("click", () => {
+                if (zoomIndex > 0) {
+                    zoomIndex--;
+                }
+                cameraScale = zoomLevels[zoomIndex];
+                updateCameraScale();
+            });
+
+            canvas.addEventListener("mousemove", function(e){
+                if (!isMeasurementMode) return;
+                const rect = canvas.getBoundingClientRect();
+                mouseX = e.clientX - rect.left;
+                mouseY = e.clientY - rect.top;
+                nearestPoint = null;
+                
+                // =====================================================
+                // PRIORITAS 1 : Marker Titik Puncak
+                // =====================================================
+                for (const peak of peakPoints) {
+                    const p = metersToPixels(peak.x, peak.y);
+                    const dx = mouseX - p.x;
+                    const dy = mouseY - p.y;
+
+                    if (Math.sqrt(dx * dx + dy * dy) <= 15) {
+                        nearestPoint = peak;
+                        drawStaticBackgroundSimulation();
+                        return;
+                    }
+                }
+                // =====================================================
+                // PRIORITAS 2 : Cari titik lintasan terdekat
+                // =====================================================
+                let minDistance = Infinity;
+                // ----- lintasan aktif -----
+                for (const point of bulletTracePath) {
+                    const p = metersToPixels(point.x, point.y);
+                    const dx = mouseX - p.x;
+                    const dy = mouseY - p.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < minDistance) {
+                        minDistance = dist;
+                        nearestPoint = point;
+                    }
+                }
+                // ----- lintasan lama -----
+                for (const path of bulletTracePaths) {
+                    for (const point of path.points) {
+                        const p = metersToPixels(point.x, point.y);
+                        const dx = mouseX - p.x;
+                        const dy = mouseY - p.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < minDistance) {
+                            minDistance = dist;
+                            nearestPoint = point;
+                        }
+                    }
+                }
+
+                if (minDistance > 25) {
+                    nearestPoint = null;
+                }
+                drawStaticBackgroundSimulation();
+            });
+        });
+
+        const objectData = {
+            meriam:{
+                mass:"5,0 kg",
+                diameter:"0.12 m",
+                diameterValue:0.12,
+                drawRadius:6,
+                color:"#616161"
+            },
+
+            basket:{
+                mass:"0,62 kg",
+                diameter:"0,24 m",
+                diameterValue:0.24,
+                drawRadius:6,
+                color:"#f97316"
+            },
+
+            tenis:{
+                mass:"0,058 kg",
+                diameter:"0,067 m",
+                diameterValue:0.067,
+                drawRadius:4,
+                color:"#cddc39"
+            },
+
+            baseball:{
+                mass:"0,145 kg",
+                diameter:"0.073 m",
+                diameterValue:0.073,
+                drawRadius:5,
+                color:"#f8fafc"
+            },
+
+            golf:{
+                mass:"0,046 kg",
+                diameter:"0,043 m",
+                diameterValue:0.043,
+                drawRadius:3,
+                color:"#ffffff"
+            }
+        };
+
+        function changeObject(){
+            const obj=document.getElementById("selectObject").value;
+            document.getElementById("objMass").textContent=
+                objectData[obj].mass;
+            document.getElementById("objDiameter").textContent=
+                objectData[obj].diameter;
+        }
+
+        function simulateAppLoadingBar() {
+            const progress = document.getElementById('loaderProgress');
+            const btnEnter = document.getElementById('btnEnterApp');
+            const bar = document.getElementById('loaderBar');
+            let width = 0;       
+            const interval = setInterval(() => {
+                if (width >= 100) {
+                    clearInterval(interval);
+                    bar.style.display = 'none';
+                    btnEnter.style.display = 'block';
+                } else {
+                    width += 2;
+                    progress.style.width = width + '%';
+                }
+            }, 30);
+        }
+
+        function dismissSplash() {
+            document.getElementById("splashScreen").classList.add("hidden");
+            playLocalSoundEmulation("click");
+            const bgm = document.getElementById("bgm");
+            bgm.volume = bgmVolume;
+            bgm.play().catch(()=>{});
+        }
+
+        /* ==========================================================================
+           4. LAB ENGINE: CANVAS RENDERING & PHYSICS CORE
+           ========================================================================== */
+        //Update Skala Kamera
+        function setupCanvasElements() {
+            canvas = document.getElementById('canvasSimulasi');
+            ctx = canvas.getContext('2d');
+
+            resizeCanvasToFit();
+
+            window.addEventListener('resize', () => {
+              resizeCanvasToFit();
+            });
+        }
+
+        function resizeCanvasToFit() {
+            const wrapper = document.getElementById('canvasWrapper');
+
+            canvas.width = wrapper.clientWidth;
+            canvas.height = wrapper.clientHeight;
+
+            p_y0 = canvas.height - 40;
+
+            console.log("Wrapper :", wrapper.clientWidth, wrapper.clientHeight);
+            console.log("Canvas  :", canvas.width, canvas.height);
+            console.log("p_y0    :", p_y0);
+
+            drawStaticBackgroundSimulation();
+        }
+       
+        function updateCameraScale() {
+            scale = worldScale * cameraScale;
+            document.getElementById("zoomLabel").textContent = (cameraScale * 50)+"%";
+            const bg = document.querySelector(".canvas-background");
+            bg.style.transformOrigin = "left bottom";
+            bg.style.transform = `scale(${cameraScale})`;
+            drawStaticBackgroundSimulation()
+        }
+
+        function updateParamVisual() {
+            angleDeg = parseFloat(document.getElementById('inputSudut').value);
+            v0 = parseFloat(document.getElementById('inputVo').value);
+            y0_m = parseFloat(document.getElementById('inputY0').value);
+            
+            g_ms2 = 9.8;
+
+            // Update Label Teks UI Panel Kontrol
+            document.getElementById('valSudut').textContent = angleDeg;
+            document.getElementById('valVo').textContent = v0;
+            document.getElementById('valY0').textContent = y0_m;
+
+            if (!isSimulationRunning) {
+                drawStaticBackgroundSimulation();
+            }
+        }
+
+        function drawStaticBackgroundSimulation() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+            // 1. Gambar Grid Koordinat Laboratorium (Kelipatan Skala) = kagak jadi dah, ganggu
+
+            // 2. Garis Sumbu X & Y Utama
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+
+            // Mulai sumbu Y di bawah panel data
+            const panelHeight = 120;
+            ctx.beginPath();
+            ctx.moveTo(40, panelHeight);
+            ctx.lineTo(40, canvas.height);
+            ctx.stroke();
+
+            // Sumbu X
+            ctx.beginPath();
+            ctx.moveTo(0, p_y0);
+            ctx.lineTo(canvas.width - 20, p_y0);
+            ctx.stroke();
+
+            // Label Sumbu
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 11px sans-serif';
+            ctx.fillText("Y (m)", 15, 110);
+            ctx.fillText("X (m)", canvas.width - 50, p_y0 + 20);
+
+            // =================== Semua lintasan yang sudah selesai ===================
+            for (const path of bulletTracePaths) {
+
+                ctx.strokeStyle = path.air ? "#EC4899" : "#40E0D0";
+                ctx.lineWidth = 3.5;
+                ctx.setLineDash([4, 4]);
+
+                ctx.beginPath();
+
+                path.points.forEach((point, index) => {
+                    let pt = metersToPixels(point.x, point.y);
+
+                    if (index === 0) ctx.moveTo(pt.x, pt.y);
+                    else ctx.lineTo(pt.x, pt.y);
+                });
+
+                ctx.stroke();
+            }
+
+            // =================== Lintasan yang sedang ditembak ===================
+            if (bulletTracePath.length > 0) {
+
+                ctx.strokeStyle = document.getElementById("chkAirResistance").checked
+                    ? "#EC4899"
+                    : "#40E0D0";
+
+                ctx.lineWidth = 3.5;
+                ctx.setLineDash([4, 4]);
+
+                ctx.beginPath();
+
+                bulletTracePath.forEach((point, index) => {
+                    let pt = metersToPixels(point.x, point.y);
+
+                    if (index === 0) ctx.moveTo(pt.x, pt.y);
+                    else ctx.lineTo(pt.x, pt.y);
+                });
+
+                ctx.stroke();
+            }
+
+            ctx.setLineDash([]);
+
+            // =================== Marker Titik Puncak ===================
+            // ===== Semua marker puncak =====
+            for (const peak of peakPoints) {
+
+                const p = metersToPixels(peak.x, peak.y);
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+                ctx.strokeStyle = "#ffffff";
+                ctx.lineWidth = 2.5;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+                ctx.fillStyle = "#ef4444";
+                ctx.fill();
+            }
+            
+            if (peakPoint) {
+            const p = metersToPixels(peakPoint.x, peakPoint.y);
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+            ctx.fillStyle = "#ef4444";
+            ctx.fill();
+            }
+
+            // 4. Gambar Dudukan Pondasi Ketinggian / Menara Awal (Yo)
+            let y0_pixels = y0_m * scale;
+            if (y0_m > 0) {
+                const towerWidth = 30 * cameraScale;
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillRect(
+                    p_x0 - towerWidth / 2,
+                    p_y0 - y0_pixels,
+                    towerWidth,
+                    y0_pixels
+                );
+                ctx.strokeStyle = '#94a3b8';
+                ctx.strokeRect(
+                    p_x0 - towerWidth / 2,
+                    p_y0 - y0_pixels,
+                    towerWidth,
+                    y0_pixels
+                );
+            }
+
+            // 5. Gambar Ilustrasi Moncong Meriam Penembak
+            ctx.save();
+            let p_init = metersToPixels(0, y0_m);
+            ctx.translate(p_init.x, p_init.y);
+            ctx.rotate(-angleDeg * Math.PI / 180);
+            ctx.fillStyle = '#1976d2';
+            ctx.fillRect(0,-8 * cameraScale,35 * cameraScale,16 *cameraScale);
+            ctx.fillStyle = '#212121';
+            ctx.beginPath();
+            ctx.arc(0, 0, 10*cameraScale, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // 6. Jika tidak terbang, posisikan peluru di ujung moncong tembak
+            if (!isSimulationRunning) {
+
+                const obj = document.getElementById("selectObject").value;
+
+                ctx.fillStyle = objectData[obj].color;
+
+                ctx.beginPath();
+                ctx.arc(
+                    p_init.x,
+                    p_init.y,
+                    objectData[obj].drawRadius * cameraScale,
+                    0,
+                    Math.PI * 2
+                );
+                ctx.fill();
+            }
+
+            // ===== Mode Pengukuran =====
+            if (isMeasurementMode && nearestPoint) {
+
+                const p = metersToPixels(nearestPoint.x, nearestPoint.y);
+
+                ctx.fillStyle = "red";
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // ===== Tooltip Probe =====
+                // posisi default tooltip (di kanan atas probe)
+                let tipX = p.x + 15;
+                let tipY = p.y - 90;
+
+                // ukuran tooltip
+                const tipWidth = 135;
+                const tipHeight = 95;
+
+                // kalau mepet kanan canvas, pindah ke kiri
+                if (tipX + tipWidth > canvas.width - 10) {
+                    tipX = p.x - tipWidth - 15;
+                }
+
+                // kalau mepet atas canvas
+                if (tipY < 10) {
+                    tipY = p.y + 15;
+                }
+
+                // background
+                ctx.fillStyle = "rgba(255,255,255,0.92)";
+                ctx.fillRect(tipX, tipY, tipWidth, tipHeight);
+
+                // border
+                ctx.strokeStyle = "#1976d2";
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(tipX, tipY, tipWidth, tipHeight);
+
+                // teks
+                ctx.fillStyle = "#222";
+                ctx.font = "12px Arial";
+
+                ctx.fillText(`t  = ${nearestPoint.t.toFixed(2)} s`, tipX + 8, tipY + 18);
+                ctx.fillText(`x  = ${nearestPoint.x.toFixed(2)} m`, tipX + 8, tipY + 35);
+                ctx.fillText(`y  = ${nearestPoint.y.toFixed(2)} m`, tipX + 8, tipY + 52);
+                ctx.fillText(`Vx = ${nearestPoint.vx.toFixed(2)} m/s`, tipX + 8, tipY + 69);
+                ctx.fillText(`Vy = ${nearestPoint.vy.toFixed(2)} m/s`, tipX + 8, tipY + 86);
+            }
+            drawMeasurementCursor();
+        }
+
+        function drawMeasurementCursor() {
+
+            if (!isMeasurementMode) return;
+
+            ctx.save();
+
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 1.5;
+
+            // Garis horizontal
+            ctx.beginPath();
+            ctx.moveTo(mouseX - 10, mouseY);
+            ctx.lineTo(mouseX + 10, mouseY);
+
+            // Garis vertikal
+            ctx.moveTo(mouseX, mouseY - 10);
+            ctx.lineTo(mouseX, mouseY + 10);
+
+            ctx.stroke();
+
+            // Lingkaran tengah
+            ctx.beginPath();
+            ctx.arc(mouseX, mouseY, 5, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function metersToPixels(mX, mY) {
+
+            return {
+                x: p_x0 + (mX * scale),
+                y: p_y0 - (mY * scale)
+            };
+        }
+
+        /* ENGINE ANIMASI LOOP SIMULASI GERAK UTAMA */
+        function startSimulation() {
+            if (isSimulationRunning && !isSimulationPaused) return;
+
+            playLocalSoundEmulation('shoot');
+            document.getElementById('btnLaunch').disabled = true;
+            document.getElementById('btnPause').disabled = false;
+            
+            if (!isSimulationPaused) {
+                // Inisialisasi Ulang Data Awal Sumbu Fisika Peluru
+                t = 0;
+                peakPoint = null;
+                let angleRad = angleDeg * Math.PI / 180;
+
+                simX = 0;
+                simY = y0_m;
+                simVx = v0 * Math.cos(angleRad);
+                simVy = v0 * Math.sin(angleRad);
+
+                bulletTracePath = [];
+
+                maxReachedY = y0_m;
+                maxReachedX = 0;
+                totalFlightTime = 0;
+
+            }
+            
+            isSimulationRunning = true;
+            isSimulationPaused = false;
+
+            runPhysicsFrameIteration();
+        }
+
+        function runPhysicsFrameIteration() {
+            if (!isSimulationRunning || isSimulationPaused) return;
+
+            let angleRad = angleDeg * Math.PI / 180;
+
+            // RUMUS HUKUM UTAMA FISIKA PARABOLA KINEMATIKA
+            const air = document.getElementById("chkAirResistance").checked;
+            if (!air) {
+                // Mode lama (tanpa hambatan udara)
+                currentX = v0 * Math.cos(angleRad) * t;
+                currentY = y0_m + (v0 * Math.sin(angleRad) * t) - 0.5 * g_ms2 * t * t;
+
+                currentVx = v0 * Math.cos(angleRad);
+                currentVy = v0 * Math.sin(angleRad) - g_ms2 * t;
+
+            } else {
+
+                // Mode hambatan udara
+                const obj = document.getElementById("selectObject").value;
+                const diameter = objectData[obj].diameterValue;
+
+                // Peluru meriam (Ø 0,12 m) dijadikan acuan
+                const drag = 2.5 * (diameter / 0.12);
+
+                // Perlambatan horizontal akibat hambatan udara
+                simVx -= drag * dt;
+
+                // Gravitasi tetap bekerja ke bawah
+                simVy -= g_ms2 * dt;
+
+                // Update posisi
+                simX += simVx * dt;
+                simY += simVy * dt;
+
+                currentX = simX;
+                currentY = simY;
+                currentVx = simVx;
+                currentVy = simVy;
+            }
+
+            currentV = Math.sqrt(currentVx**2 + currentVy**2);
+
+            // Deteksi Batas Puncak Tertinggi Aktual (Ymax)
+            if (currentY > maxReachedY) {
+                maxReachedY = currentY;
+
+                peakPoint = {
+                    x: currentX,
+                    y: currentY
+                };
+            }
+
+            // Rekam Jejak Koordinat untuk Garis Lintasan
+            if (currentY >= 0) {
+                bulletTracePath.push({
+                    t: t,
+                    x: currentX,
+                    y: currentY,
+                    vx: currentVx,
+                    vy: currentVy,
+                    v: currentV
+                });
+            }
+
+            // Perbarui Angka Parameter Dashboard Sisi Kanan secara Realtime
+            updateRealtimeDashboardUI();
+
+            // Redraw Seluruh Elemen Lingkungan Canvas
+            drawStaticBackgroundSimulation();
+
+            // Render Objek Peluru Berjalan aktif (Berbentuk Bola Logam Orange)
+            const obj = document.getElementById("selectObject").value;
+            let p_pos = metersToPixels(currentX, currentY);
+
+            ctx.fillStyle = objectData[obj].color;
+            ctx.beginPath();
+            ctx.arc(
+                p_pos.x,
+                p_pos.y,
+                objectData[obj].drawRadius * cameraScale,
+                0,
+                Math.PI * 2
+            );
+            ctx.fill();
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            // ======== Gambar Vektor Total Kecepatan
+            if (document.getElementById("chkVelocity").checked) {
+
+                const arrowScale = 2.5;   // panjang panah
+
+                const endX = p_pos.x + currentVx * arrowScale;
+                const endY = p_pos.y - currentVy * arrowScale;
+
+                ctx.strokeStyle = "#1565C0";
+                ctx.lineWidth = 3;
+
+                // batang panah
+                ctx.beginPath();
+                ctx.moveTo(p_pos.x, p_pos.y);
+                ctx.lineTo(endX, endY);
+                ctx.stroke();
+
+                // kepala panah
+                const head = 8* cameraScale;
+                const angle = Math.atan2(endY - p_pos.y, endX - p_pos.x);
+
+                ctx.beginPath();
+                ctx.moveTo(endX, endY);
+                ctx.lineTo(
+                    endX - head * Math.cos(angle - Math.PI / 6),
+                    endY - head * Math.sin(angle - Math.PI / 6)
+                );
+                ctx.moveTo(endX, endY);
+                ctx.lineTo(
+                    endX - head * Math.cos(angle + Math.PI / 6),
+                    endY - head * Math.sin(angle + Math.PI / 6)
+                );
+                ctx.stroke();
+            }
+
+            // ============== Gambar Komponen Vektor Kecepatan
+            if (document.getElementById("chkComponent").checked) {
+
+                const componentScale = 2.5;
+
+                // ujung Vx
+                const vxEndX = p_pos.x + currentVx * componentScale;
+                const vxEndY = p_pos.y;
+
+                // ujung Vy
+                const vyEndX = p_pos.x;
+                const vyEndY = p_pos.y - currentVy * componentScale;
+
+                // ---------- Vx ----------
+                ctx.strokeStyle = "#22c55e";
+                ctx.lineWidth = 2;
+
+                ctx.beginPath();
+                ctx.moveTo(p_pos.x, p_pos.y);
+                ctx.lineTo(vxEndX, vxEndY);
+                ctx.stroke();
+
+                // kepala panah Vx
+                ctx.beginPath();
+                ctx.moveTo(vxEndX, vxEndY);
+                ctx.lineTo(vxEndX-8*cameraScale, vxEndY-4*cameraScale);
+                ctx.moveTo(vxEndX, vxEndY);
+                ctx.lineTo(vxEndX-8*cameraScale, vxEndY+4*cameraScale);
+                ctx.stroke();
+
+                // ---------- Vy ----------
+                ctx.strokeStyle = "#8b5cf6";
+
+                ctx.beginPath();
+                ctx.moveTo(p_pos.x, p_pos.y);
+                ctx.lineTo(vyEndX, vyEndY);
+                ctx.stroke();
+
+                // kepala panah Vy
+                ctx.beginPath();
+                if(currentVy>=0){
+                    ctx.moveTo(vyEndX, vyEndY);
+                    ctx.lineTo(vyEndX-4*cameraScale, vyEndY+8*cameraScale);
+                    ctx.moveTo(vyEndX, vyEndY);
+                    ctx.lineTo(vyEndX+4*cameraScale, vyEndY+8*cameraScale);
+                }else{
+                    ctx.moveTo(vyEndX, vyEndY);
+                    ctx.lineTo(vyEndX-4*cameraScale, vyEndY-8*cameraScale);
+                    ctx.moveTo(vyEndX, vyEndY);
+                    ctx.lineTo(vyEndX+4*cameraScale, vyEndY-8*cameraScale);
+
+                }
+
+                ctx.stroke();
+            }
+
+            // CONDITIONAL: Deteksi Peluru Menghantam Tanah Kembali (y <= 0)
+            if (currentY <= 0 && t > 0) {
+                finalizeLandedSimulation();
+            } else {
+
+                // Iterasi Waktu Berjalan Berkelanjutan ke Frame Berikutnya
+                t += dt;
+                animationFrameId = requestAnimationFrame(runPhysicsFrameIteration);
+            }
+        }
+
+        function finalizeLandedSimulation() {
+
+            // ===== Sinkronkan titik terakhir lintasan dengan kondisi akhir =====
+            if (bulletTracePath.length > 0) {
+
+                const last = bulletTracePath[bulletTracePath.length - 1];
+
+                last.t  = t;
+                last.x  = currentX;
+                last.y  = 0;
+                last.vx = currentVx;
+                last.vy = currentVy;
+                last.v  = Math.sqrt(currentVx * currentVx + currentVy * currentVy);
+            }
+
+            // ===== Simpan lintasan =====
+            bulletTracePaths.push({
+                points: [...bulletTracePath],
+                air: document.getElementById("chkAirResistance").checked
+            });
+
+            // ===== Simpan titik puncak beserta data fisik =====
+            if (peakPoint) {
+                const angleRad = angleDeg * Math.PI / 180;
+                const vx0 = v0 * Math.cos(angleRad);
+                const vy0 = v0 * Math.sin(angleRad);
+                const tPeak = vy0 / g_ms2;
+
+                peakPoints.push({
+                    x: peakPoint.x,
+                    y: peakPoint.y,
+                    t: tPeak,
+                    vx: vx0,
+                    vy: 0,
+                    v: Math.abs(vx0)
+                });
+            }
+            
+            // ===== Bangun Titik Referensi Analitik =====
+            specialPoints = [];
+
+            const angleRad = angleDeg * Math.PI / 180;
+            const vx0 = v0 * Math.cos(angleRad);
+            const vy0 = v0 * Math.sin(angleRad);
+
+            // ---------- Titik Awal ----------
+            specialPoints.push({
+                type: "start",
+                t: 0,
+                x: 0,
+                y: y0_m,
+                vx: vx0,
+                vy: vy0,
+                v: v0
+            });
+
+            // ---------- Titik Puncak ----------
+            const tPeak = vy0 / g_ms2;
+
+            specialPoints.push({
+                type: "peak",
+                t: tPeak,
+                x: vx0 * tPeak,
+                y: y0_m + vy0 * tPeak - 0.5 * g_ms2 * tPeak * tPeak,
+                vx: vx0,
+                vy: 0,
+                v: Math.abs(vx0)
+            });
+
+            // ---------- Titik Jatuh ----------
+            specialPoints.push({
+                type: "land",
+                t: totalFlightTime,
+                x: maxReachedX,
+                y: 0,
+                vx: currentVx,
+                vy: currentVy,
+                v: currentV
+            });
+
+            // ===== Hentikan simulasi =====
+            isSimulationRunning = false;
+            cancelAnimationFrame(animationFrameId);
+
+            // ===== Sinkronkan data realtime =====
+            currentY = 0;
+            maxReachedX = currentX;
+            totalFlightTime = t;
+
+            updateRealtimeDashboardUI();
+
+            // ===== Gambar ulang agar tooltip & lintasan ikut berubah =====
+            drawStaticBackgroundSimulation();
+
+            // ===== Status =====
+            playLocalSoundEmulation('land');
+
+            // ===== Tombol =====
+            document.getElementById('btnLaunch').disabled = false;
+
+            document.getElementById('btnPause').disabled = true;
+            document.getElementById('btnPause').textContent = "⏸️ Jeda";
+        }
+
+        function pauseSimulation() {
+            if (!isSimulationRunning) return;
+            
+            if (!isSimulationPaused) {
+                // Mode Jeda diaktifkan
+                isSimulationPaused = true;
+                cancelAnimationFrame(animationFrameId);
+                document.getElementById('btnPause').textContent = "▶️ Lanjutkan";
+            } else {
+                // Mode Lanjutkan diaktifkan
+                isSimulationPaused = false;
+                document.getElementById('btnPause').textContent = "⏸️ Jeda";
+                runPhysicsFrameIteration();
+            }
+        }
+
+        function resetSimulation() {
+            isSimulationRunning = false;
+            isSimulationPaused = false;
+            cancelAnimationFrame(animationFrameId);
+            
+            t = 0;
+            peakPoints = [];
+            peakPoint = null;
+            specialPoints = [];
+            currentX = 0; currentY = 0;
+            currentVx = 0; currentVy = 0; currentV = 0;
+            maxReachedX = 0; maxReachedY = 0; totalFlightTime = 0;
+            bulletTracePath = [];
+            bulletTracePaths = [];
+
+            document.getElementById('btnLaunch').disabled = false;
+            document.getElementById('btnPause').disabled = true;
+            document.getElementById('btnPause').textContent = "⏸️ Jeda";
+
+            updateParamVisual();
+            updateRealtimeDashboardUI();
+        }
+
+
+        function clearCanvasTrace() {
+            bulletTracePath = [];
+            drawStaticBackgroundSimulation();
+            showToast("Jejak Lintasan Dihapus.", "info");
+        }
+        function setDynamicStatusIndicator(type, textLabel) {
+            const bullet = document.getElementById("statusBullet");
+            const text = document.getElementById("textStatus");
+            if (!bullet || !text) return;
+            bullet.className = "status-bullet";
+            text.textContent = textLabel;
+            if (type === "flying") {
+                bullet.classList.add("status-flying");
+            } else if (type === "landed") {
+                bullet.classList.add("status-landed");
+            } else {
+                bullet.classList.add("status-idle");
+            }
+        }
+
+        function updateRealtimeDashboardUI() {
+            document.getElementById('rtWaktu').textContent = t.toFixed(2) + " s";
+            document.getElementById('rtX').textContent = currentX.toFixed(2) + " m";
+            document.getElementById('rtY').textContent = Math.max(0, currentY).toFixed(2) + " m";
+            document.getElementById('rtVx').textContent = currentVx.toFixed(2) + " m/s";
+            document.getElementById('rtVy').textContent = currentVy.toFixed(2) + " m/s";
+            document.getElementById('rtV').textContent = currentV.toFixed(2) + " m/s";        
+        }
+              
+        /* ==========================================================================
+           8. SYSTEM UTILITIES, GLOBAL ALERTS & SOUND EFFECTS EMULATOR
+           ========================================================================== */
+        function showToast(message, type = "info") {
+            const t = document.getElementById('toastNotification');
+            t.textContent = message;
+            t.className = "toast"; // Reset
+            
+            if (type === "success") t.classList.add('toast-success');
+            else if (type === "error") t.classList.add('toast-error');
+            else t.classList.add('toast-info');
+
+            t.classList.add('show');
+            setTimeout(() => {
+                t.classList.remove('show');
+            }, 3000);
+        }
+
+        function toggleMute() {
+            document.getElementById("audioPanel")
+                .classList.toggle("show");
+        }
+
+        function changeBGMVolume(value){
+            bgmVolume = value / 100;
+            const bgm = document.getElementById("bgm");
+            bgm.volume = bgmVolume;
+        }
+
+        function changeSFXVolume(value){
+            sfxVolume = value / 100;
+        }
+
+        /* Emulator Penghasil Gelombang Suara (Web Audio API Sintetis Mandiri Offline)
+           Sehingga Program 100% Berfungsi Tanpa Dependensi File MP3/WAV Eksternal Nyata */
+        function playLocalSoundEmulation(soundType) {
+            if (isAudioMuted) return;
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                const actx = new AudioContext();
+                const osc = actx.createOscillator();
+                const gain = actx.createGain();
+                osc.connect(gain);
+                gain.connect(actx.destination);
+
+                if (soundType === "click") {
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(600, actx.currentTime);
+                    gain.gain.setValueAtTime(0.10 * sfxVolume, actx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(
+                        0.01 * sfxVolume,
+                        actx.currentTime + 0.1
+                    );
+                    osc.start();
+                    osc.stop(actx.currentTime + 0.1);
+                }
+                else if (soundType === "shoot") {
+                    osc.type = "sawtooth";
+                    osc.frequency.setValueAtTime(150, actx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(
+                        40,
+                        actx.currentTime + 0.4
+                    );
+                    gain.gain.setValueAtTime(0.30 * sfxVolume, actx.currentTime);
+                    gain.gain.linearRampToValueAtTime(
+                        0.01 * sfxVolume,
+                        actx.currentTime + 0.4
+                    );
+                    osc.start();
+                    osc.stop(actx.currentTime + 0.4);
+                }
+
+                else if (soundType === "land") {
+                    osc.type = "triangle";
+                    osc.frequency.setValueAtTime(100, actx.currentTime);
+                    gain.gain.setValueAtTime(0.20 * sfxVolume, actx.currentTime);
+                    gain.gain.linearRampToValueAtTime(
+                        0.01 * sfxVolume,
+                        actx.currentTime + 0.2
+                    );
+                    osc.start();
+                    osc.stop(actx.currentTime + 0.2);
+                }
+            } catch (e) {
+                // Browser belum mengizinkan audio
+            }
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    showToast("Gagal mengaktifkan layar penuh.", "error");
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        function setupKeyboardShortcuts() {
+            window.addEventListener('keydown', (e) => {
+                // Tombol Spasi (Spacebar) Berfungsi sebagai shortcut Tembak / Jeda Simulasi
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    if (!isSimulationRunning)
+                        startSimulation();
+                    else
+                        pauseSimulation();
+                }
+            });
+        }
+</script>
+</body>
+</html>
